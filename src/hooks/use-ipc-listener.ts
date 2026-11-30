@@ -1,19 +1,18 @@
-import { ElectronApi } from '@widget-js/core'
-import { useEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import { subscribeHostIpc } from '../lib/host-subscriptions'
 
 export function useIpcListener(
   channel: string,
   callback: (...args: any[]) => void,
 ): void {
-  useEffect(() => {
-    // mounted：添加监听
-    ElectronApi.addIpcListener(channel, (...args: any[]) => {
-      callback(...args)
-    })
+  const callbackRef = useRef(callback)
+  useLayoutEffect(() => {
+    callbackRef.current = callback
+  }, [callback])
 
-    // unmounted：移除监听
-    return () => {
-      ElectronApi.removeIpcListener(channel)
-    }
-  }, [channel, callback])
+  // Clean up the old channel during commit, before the new callback becomes active.
+  useLayoutEffect(() => {
+    const subscription = subscribeHostIpc(channel, (...args) => callbackRef.current(...args))
+    return subscription.unsubscribe
+  }, [channel])
 }

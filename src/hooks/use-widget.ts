@@ -74,14 +74,11 @@ export function useWidget(options?: UseWidgetOptions): UseWidgetReturn {
       : false,
   )
 
-  const events = options?.useBroadcastEvent ?? []
-  if (!events.includes(WidgetApi.EVENT_DATA_CHANGED)) {
-    events.push(WidgetApi.EVENT_DATA_CHANGED)
-  }
-
-  if (!events.includes(AppApi.EVENT_LANGUAGE_CHANGED)) {
-    events.push(AppApi.EVENT_LANGUAGE_CHANGED)
-  }
+  const events = [...new Set([
+    ...(options?.useBroadcastEvent ?? []),
+    WidgetApi.EVENT_DATA_CHANGED,
+    AppApi.EVENT_LANGUAGE_CHANGED,
+  ])]
 
   useAppBroadcast(events, (broadcastEvent) => {
     if (broadcastEvent.event === AppApi.EVENT_LANGUAGE_CHANGED) {

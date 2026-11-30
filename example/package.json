@@ -34,7 +34,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "@widget-js/cli": "^26.7.22",
-    "@widget-js/vite-plugin-widget": "^26.7.25",
+    "@widget-js/vite-plugin-widget": "^26.8.21",
     "tailwindcss": "^4.3.3",
     "typescript": "latest",
     "vite": "latest"

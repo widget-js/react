@@ -1,30 +1,22 @@
 import type { BroadcastEvent } from '@widget-js/core'
-import { BroadcastApi, Channel } from '@widget-js/core'
-import { useCallback, useEffect } from 'react'
-import { useIpcListener } from './use-ipc-listener'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { subscribeHostBroadcast } from '../lib/host-subscriptions'
 
-/**
- * 注册广播监听
- * @param events    广播事件类型
- * @param callback
- */
+/** Subscribe by event value; multiple hooks share the host registration. */
 export function useAppBroadcast(events: string[], callback: (event: BroadcastEvent) => void) {
+  const callbackRef = useRef(callback)
+  const eventNames = [...new Set(events)]
+  eventNames.sort()
+  const eventsKey = JSON.stringify(eventNames)
+  useLayoutEffect(() => {
+    callbackRef.current = callback
+  }, [callback])
+
   useEffect(() => {
-    BroadcastApi.register(...events)
-    return () => {
-      BroadcastApi.unregister(...events)
-    }
-  }, [events])
-
-  const listener = useCallback(
-    (...args: any[]) => {
-      const event = args[0] as BroadcastEvent
-      if (events.includes(event.event)) {
-        callback(event)
-      }
-    },
-    [events, callback],
-  )
-
-  useIpcListener(Channel.BROADCAST, listener)
+    const subscription = subscribeHostBroadcast(
+      JSON.parse(eventsKey) as string[],
+      event => callbackRef.current(event),
+    )
+    return subscription.unsubscribe
+  }, [eventsKey])
 }
